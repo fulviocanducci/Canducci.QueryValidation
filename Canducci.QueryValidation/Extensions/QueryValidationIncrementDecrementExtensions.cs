@@ -14,7 +14,11 @@ namespace Canducci.QueryValidation.Extensions
         {
             ValidateArguments(query, property, value);
             Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Add);
+            #if NET10_0_OR_GREATER
             return query.ExecuteUpdate(setters => setters.SetProperty(property, updateExpression));
+#else
+            return query.ExecuteUpdate(setters => setters.SetProperty(property.Compile(), updateExpression.Compile()));
+#endif
         }
 
         public static Task<int> IncrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, CancellationToken cancellationToken = default)
@@ -22,7 +26,11 @@ namespace Canducci.QueryValidation.Extensions
         {
             ValidateArguments(query, property, value);
             Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Add);
+            #if NET10_0_OR_GREATER
             return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, updateExpression), cancellationToken);
+#else
+            return query.ExecuteUpdateAsync(setters => setters.SetProperty(property.Compile(), updateExpression.Compile()), cancellationToken);
+#endif
         }
 
         public static int DecrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value)
