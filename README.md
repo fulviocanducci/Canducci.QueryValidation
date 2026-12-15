@@ -94,4 +94,4 @@ For data integrity, configure a unique index or constraint in the database as we
 
 ## License
 
-MIT
+See the repository for license information.
