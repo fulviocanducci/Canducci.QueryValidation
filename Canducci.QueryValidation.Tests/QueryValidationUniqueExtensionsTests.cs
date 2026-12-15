@@ -86,5 +86,53 @@ namespace Canducci.QueryValidation.Tests
 
             Assert.That(result, Is.True);
         }
+        [Test]
+        public void IncrementBy_UpdatesMatchingRows()
+        {
+            int affected = _context.Users
+                .Where(x => x.Id == 1)
+                .IncrementBy(x => x.Score, 5);
+
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(_context.Users.AsNoTracking().Single(x => x.Id == 1).Score, Is.EqualTo(5));
+        }
+
+        [Test]
+        public async Task IncrementByAsync_UpdatesMatchingRows()
+        {
+            int affected = await _context.Users
+                .Where(x => x.Id == 1)
+                .IncrementByAsync(x => x.Score, 5);
+
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(await _context.Users.AsNoTracking().Where(x => x.Id == 1).Select(x => x.Score).SingleAsync(), Is.EqualTo(5));
+        }
+
+        [Test]
+        public void DecrementBy_UpdatesMatchingRows()
+        {
+            _context.Users.Where(x => x.Id == 1).IncrementBy(x => x.Score, 10);
+
+            int affected = _context.Users
+                .Where(x => x.Id == 1)
+                .DecrementBy(x => x.Score, 3);
+
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(_context.Users.AsNoTracking().Single(x => x.Id == 1).Score, Is.EqualTo(7));
+        }
+
+        [Test]
+        public async Task DecrementByAsync_UpdatesMatchingRows()
+        {
+            await _context.Users.Where(x => x.Id == 1).IncrementByAsync(x => x.Score, 10);
+
+            int affected = await _context.Users
+                .Where(x => x.Id == 1)
+                .DecrementByAsync(x => x.Score, 3);
+
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(await _context.Users.AsNoTracking().Where(x => x.Id == 1).Select(x => x.Score).SingleAsync(), Is.EqualTo(7));
+        }
+
     }
 }
