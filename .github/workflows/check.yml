@@ -14,10 +14,32 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    name: Build library (.NET ${{ matrix.dotnet-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dotnet-version: [6.0.x, 8.0.x, 10.0.x, 11.0.x]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ matrix.dotnet-version }}
+
+      - name: Restore library
+        run: dotnet restore Canducci.QueryValidation/Canducci.QueryValidation.csproj
+
+      - name: Build library
+        run: dotnet build Canducci.QueryValidation/Canducci.QueryValidation.csproj --configuration Release --no-restore -p:GeneratePackageOnBuild=false
+
   test:
     name: Test (.NET 8)
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,10 +49,10 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Restore
+      - name: Restore tests
         run: dotnet restore Canducci.QueryValidation.Tests/Canducci.QueryValidation.Tests.csproj
 
-      - name: Build
+      - name: Build tests
         run: dotnet build Canducci.QueryValidation.Tests/Canducci.QueryValidation.Tests.csproj --configuration Release --no-restore
 
       - name: Test

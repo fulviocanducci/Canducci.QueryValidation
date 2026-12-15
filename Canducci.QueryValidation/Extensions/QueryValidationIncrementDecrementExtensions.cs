@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 using System;
 using System.Linq;
 using System.Linq.Expressions;
@@ -14,11 +15,11 @@ namespace Canducci.QueryValidation.Extensions
             where TEntity : class
         {
             ValidateArguments(query, property, value);
-            Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Add);
-            #if NET10_0_OR_GREATER
-            return query.ExecuteUpdate(setters => setters.SetProperty(property, updateExpression));
+            Expression<Func<TEntity, TProperty>> update = BuildUpdateExpression(property, value, ExpressionType.Add);
+#if NET10_0_OR_GREATER
+            return query.ExecuteUpdate(setters => setters.SetProperty(property, update));
 #else
-            return query.ExecuteUpdate(BuildSetPropertyExpression(property, updateExpression));
+            return query.ExecuteUpdate(BuildSettersExpression(property, update));
 #endif
         }
 
@@ -26,11 +27,11 @@ namespace Canducci.QueryValidation.Extensions
             where TEntity : class
         {
             ValidateArguments(query, property, value);
-            Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Add);
-            #if NET10_0_OR_GREATER
-            return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, updateExpression), cancellationToken);
+            Expression<Func<TEntity, TProperty>> update = BuildUpdateExpression(property, value, ExpressionType.Add);
+#if NET10_0_OR_GREATER
+            return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, update), cancellationToken);
 #else
-            return query.ExecuteUpdateAsync(BuildSetPropertyExpression(property, updateExpression), cancellationToken);
+            return query.ExecuteUpdateAsync(BuildSettersExpression(property, update), cancellationToken);
 #endif
         }
 
@@ -38,11 +39,11 @@ namespace Canducci.QueryValidation.Extensions
             where TEntity : class
         {
             ValidateArguments(query, property, value);
-            Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Subtract);
+            Expression<Func<TEntity, TProperty>> update = BuildUpdateExpression(property, value, ExpressionType.Subtract);
 #if NET10_0_OR_GREATER
-            return query.ExecuteUpdate(setters => setters.SetProperty(property, updateExpression));
+            return query.ExecuteUpdate(setters => setters.SetProperty(property, update));
 #else
-            return query.ExecuteUpdate(BuildSetPropertyExpression(property, updateExpression));
+            return query.ExecuteUpdate(BuildSettersExpression(property, update));
 #endif
         }
 
@@ -50,31 +51,46 @@ namespace Canducci.QueryValidation.Extensions
             where TEntity : class
         {
             ValidateArguments(query, property, value);
-            Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Subtract);
+            Expression<Func<TEntity, TProperty>> update = BuildUpdateExpression(property, value, ExpressionType.Subtract);
 #if NET10_0_OR_GREATER
-            return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, updateExpression), cancellationToken);
+            return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, update), cancellationToken);
 #else
-            return query.ExecuteUpdateAsync(BuildSetPropertyExpression(property, updateExpression), cancellationToken);
+            return query.ExecuteUpdateAsync(BuildSettersExpression(property, update), cancellationToken);
 #endif
         }
 
-        private static Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> BuildSetPropertyExpression<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property, Expression<Func<TEntity, TProperty>> value)
+#if !NET10_0_OR_GREATER
+        private static Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> BuildSettersExpression<TEntity, TProperty>(
+            Expression<Func<TEntity, TProperty>> property,
+            Expression<Func<TEntity, TProperty>> value)
         {
             ParameterExpression setters = Expression.Parameter(typeof(SetPropertyCalls<TEntity>), "setters");
-            MethodInfo method = typeof(SetPropertyCalls<TEntity>).GetMethods()
-                .Single(m => m.Name == "SetProperty" && m.IsGenericMethodDefinition && m.GetParameters().Length == 2 && m.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>) && m.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>))
+            MethodInfo setProperty = typeof(SetPropertyCalls<TEntity>)
+                .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                .Single(method =>
+                    method.Name == "SetProperty" &&
+                    method.IsGenericMethodDefinition &&
+                    method.GetParameters().Length == 2 &&
+                    method.GetParameters()[0].ParameterType.IsGenericType &&
+                    method.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>) &&
+                    method.GetParameters()[1].ParameterType.IsGenericType &&
+                    method.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>))
                 .MakeGenericMethod(typeof(TProperty));
-            MethodCallExpression call = Expression.Call(setters, method, property, value);
-            return Expression.Lambda<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>>(call, setters);
-        }
 
-        private static void ValidateArguments<TEntity, TProperty>(IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value)
+            MethodCallExpression body = Expression.Call(setters, setProperty, property, value);
+            return Expression.Lambda<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>>(body, setters);
+        }
+#endif
+
+        private static void ValidateArguments<TEntity, TProperty>(
+            IQueryable<TEntity> query,
+            Expression<Func<TEntity, TProperty>> property,
+            TProperty value)
         {
             Utils.ArgumentNullExceptionOrContinue(query, nameof(query));
             Utils.ArgumentNullExceptionOrContinue(property, nameof(property));
 
             Type propertyType = Nullable.GetUnderlyingType(property.Body.Type) ?? property.Body.Type;
-
             if (!IsNumericType(propertyType))
             {
                 throw new ArgumentException("The selected property must be numeric.", nameof(property));
@@ -86,7 +102,10 @@ namespace Canducci.QueryValidation.Extensions
             }
         }
 
-        private static Expression<Func<TEntity, TProperty>> BuildUpdateExpression<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property, TProperty value, ExpressionType operation)
+        private static Expression<Func<TEntity, TProperty>> BuildUpdateExpression<TEntity, TProperty>(
+            Expression<Func<TEntity, TProperty>> property,
+            TProperty value,
+            ExpressionType operation)
         {
             Expression valueExpression = Utils.CreateTypedConstant(value, property.Body.Type);
             BinaryExpression body = Expression.MakeBinary(operation, property.Body, valueExpression);
