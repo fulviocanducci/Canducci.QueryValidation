@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Canducci.QueryValidation.Extensions;
 using Microsoft.Data.Sqlite;
