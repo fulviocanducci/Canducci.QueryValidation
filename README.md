@@ -1,11 +1,8 @@
-<p align="center">
-  <img src="icon.png" alt="Canducci.QueryValidation" width="128" />
-</p>
-
 # Canducci.QueryValidation
 
 [![NuGet](https://img.shields.io/nuget/v/Canducci.QueryValidation.svg)](https://www.nuget.org/packages/Canducci.QueryValidation)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/Canducci.QueryValidation.svg)](https://www.nuget.org/packages/Canducci.QueryValidation)
+[![Check](https://github.com/fulviocanducci/Canducci.QueryValidation/actions/workflows/check.yml/badge.svg)]https://github.com/fulviocanducci/Canducci.QueryValidation/actions/workflows/check.yml)
 
 Check whether a property value already exists in an Entity Framework Core query. Use the same API for both create and update scenarios, synchronously or asynchronously.
 
