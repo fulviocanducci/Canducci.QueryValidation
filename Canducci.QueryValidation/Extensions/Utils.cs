@@ -22,9 +22,7 @@ namespace Canducci.QueryValidation.Extensions
             return Equals(id, Activator.CreateInstance(type));
         }
 
-        internal static Expression CreateTypedConstant<TValue>(
-            TValue value,
-            Type targetType)
+        internal static Expression CreateTypedConstant<TValue>(TValue value, Type targetType)
         {
             Type underlyingType = Nullable.GetUnderlyingType(targetType);
 
@@ -32,9 +30,7 @@ namespace Canducci.QueryValidation.Extensions
             {
                 if (targetType.IsValueType && underlyingType == null)
                 {
-                    throw new ArgumentException(
-                        "A null value cannot be compared with a non-nullable value type.",
-                        nameof(value));
+                    throw new ArgumentException("A null value cannot be compared with a non-nullable value type.", nameof(value));
                 }
 
                 return Expression.Constant(null, targetType);
@@ -44,26 +40,20 @@ namespace Canducci.QueryValidation.Extensions
 
             if (underlyingType != null && underlyingType.IsAssignableFrom(valueType))
             {
-                return Expression.Convert(
-                    Expression.Constant(value, underlyingType),
-                    targetType);
+                return Expression.Convert(Expression.Constant(value, underlyingType), targetType);
             }
 
             if (!targetType.IsAssignableFrom(valueType))
             {
-                throw new ArgumentException(
-                    "The value type is not compatible with the expression type.",
-                    nameof(value));
+                throw new ArgumentException("The value type is not compatible with the expression type.", nameof(value));
             }
 
             return Expression.Constant(value, targetType);
         }
 
-        internal static void ArgumentNullExceptionOrContinue<T>(
-            T value,
-            string parameterName)
+        internal static void ArgumentNullExceptionOrContinue<T>(T value, string parameterName)
         {
-            if (value == null)
+            if (value is null)
             {
                 throw new ArgumentNullException(parameterName);
             }
