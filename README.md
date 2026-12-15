@@ -1,4 +1,6 @@
-![Canducci.QueryValidation](icon.png)
+<p align="center">
+  <img src="icon.png" alt="Canducci.QueryValidation" width="128" />
+</p>
 
 # Canducci.QueryValidation
 
