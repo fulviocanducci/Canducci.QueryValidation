@@ -24,7 +24,7 @@ namespace Canducci.QueryValidation.Extensions
 
         internal static Expression CreateTypedConstant<TValue>(TValue value, Type targetType)
         {
-            Type underlyingType = Nullable.GetUnderlyingType(targetType);
+            Type? underlyingType = Nullable.GetUnderlyingType(targetType);
 
             if (value == null)
             {
