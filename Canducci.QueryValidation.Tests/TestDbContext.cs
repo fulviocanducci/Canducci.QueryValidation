@@ -1,0 +1,19 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace Canducci.QueryValidation.Tests
+{
+    public sealed class TestDbContext : DbContext
+    {
+        public TestDbContext(DbContextOptions<TestDbContext> options) : base(options)
+        {
+        }
+
+        public DbSet<User> Users => Set<User>();
+    }
+
+    public sealed class User
+    {
+        public int Id { get; set; }
+        public string Email { get; set; } = string.Empty;
+    }
+}
