@@ -53,7 +53,7 @@ namespace Canducci.QueryValidation.Extensions
                 throw new ArgumentException("The selected property must be numeric.", nameof(property));
             }
 
-            if (value == null)
+            if (value is null)
             {
                 throw new ArgumentNullException(nameof(value));
             }
