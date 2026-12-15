@@ -1,0 +1,90 @@
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Canducci.QueryValidation.Extensions
+{
+    public static class QueryValidationIncrementDecrementExtensions
+    {
+        public static int IncrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value)
+            where TEntity : class
+        {
+            ValidateArguments(query, property, value);
+            Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Add);
+            return query.ExecuteUpdate(setters => setters.SetProperty(property, updateExpression));
+        }
+
+        public static Task<int> IncrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, CancellationToken cancellationToken = default)
+            where TEntity : class
+        {
+            ValidateArguments(query, property, value);
+            Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Add);
+            return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, updateExpression), cancellationToken);
+        }
+
+        public static int DecrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value)
+            where TEntity : class
+        {
+            ValidateArguments(query, property, value);
+            Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Subtract);
+            return query.ExecuteUpdate(setters => setters.SetProperty(property, updateExpression));
+        }
+
+        public static Task<int> DecrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, CancellationToken cancellationToken = default)
+            where TEntity : class
+        {
+            ValidateArguments(query, property, value);
+            Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Subtract);
+            return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, updateExpression), cancellationToken);
+        }
+
+        private static void ValidateArguments<TEntity, TProperty>(IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value)
+        {
+            Utils.ArgumentNullExceptionOrContinue(query, nameof(query));
+            Utils.ArgumentNullExceptionOrContinue(property, nameof(property));
+
+            Type propertyType = Nullable.GetUnderlyingType(property.Body.Type) ?? property.Body.Type;
+
+            if (!IsNumericType(propertyType))
+            {
+                throw new ArgumentException("The selected property must be numeric.", nameof(property));
+            }
+
+            if (value == null)
+            {
+                throw new ArgumentNullException(nameof(value));
+            }
+        }
+
+        private static Expression<Func<TEntity, TProperty>> BuildUpdateExpression<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property, TProperty value, ExpressionType operation)
+        {
+            Expression valueExpression = Expression.Constant(value, typeof(TProperty));
+            BinaryExpression body = Expression.MakeBinary(operation, property.Body, valueExpression);
+            return Expression.Lambda<Func<TEntity, TProperty>>(body, property.Parameters);
+        }
+
+        private static bool IsNumericType(Type type)
+        {
+            switch (Type.GetTypeCode(type))
+            {
+                case TypeCode.Byte:
+                case TypeCode.Decimal:
+                case TypeCode.Double:
+                case TypeCode.Int16:
+                case TypeCode.Int32:
+                case TypeCode.Int64:
+                case TypeCode.SByte:
+                case TypeCode.Single:
+                case TypeCode.UInt16:
+                case TypeCode.UInt32:
+                case TypeCode.UInt64:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+    }
+}
