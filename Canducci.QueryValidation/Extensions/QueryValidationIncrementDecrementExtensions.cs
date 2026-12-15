@@ -61,7 +61,7 @@ namespace Canducci.QueryValidation.Extensions
 
         private static Expression<Func<TEntity, TProperty>> BuildUpdateExpression<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property, TProperty value, ExpressionType operation)
         {
-            Expression valueExpression = Expression.Constant(value, typeof(TProperty));
+            Expression valueExpression = Utils.CreateTypedConstant(value, property.Body.Type);
             BinaryExpression body = Expression.MakeBinary(operation, property.Body, valueExpression);
             return Expression.Lambda<Func<TEntity, TProperty>>(body, property.Parameters);
         }
