@@ -23,7 +23,7 @@ namespace Canducci.QueryValidation.Tests
             DbContextOptions<TestDbContext> options = new DbContextOptionsBuilder<TestDbContext>().UseSqlite(_connection).Options;
             _context = new TestDbContext(options);
             await _context.Database.EnsureCreatedAsync();
-            await _context.Users.AddRangeAsync(new User { Id = 1, Email = "one@example.com", Score = 10 }, new User { Id = 2, Email = "two@example.com", Score = 20 }, new User { Id = 3, Email = "three@example.com", Score = 30 });
+            await _context.Users.AddRangeAsync(new User { Id = 1, Email = "one@example.com", Score = 10, NullableScore = 10 }, new User { Id = 2, Email = "two@example.com", Score = 20, NullableScore = 20 }, new User { Id = 3, Email = "three@example.com", Score = 30, NullableScore = 30 });
             await _context.SaveChangesAsync();
         }
 
@@ -107,7 +107,7 @@ namespace Canducci.QueryValidation.Tests
         [Test]
         public void IncrementBy_WithNullProperty_ThrowsArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>(() => _context.Users.IncrementBy<int, int>(null!, 1, x => true));
+            Assert.Throws<ArgumentNullException>(() => _context.Users.IncrementBy<User, int>(null!, 1, x => true));
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace Canducci.QueryValidation.Tests
         [Test]
         public void IncrementBy_WithNullValue_ThrowsArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>(() => _context.Users.IncrementBy<int?, int?>(x => x.Score, null, x => x.Id == 1));
+            Assert.Throws<ArgumentNullException>(() => _context.Users.IncrementBy<User, int?>(x => x.NullableScore, null, x => x.Id == 1));
         }
 
         [Test]
