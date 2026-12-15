@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,7 +18,7 @@ namespace Canducci.QueryValidation.Extensions
             #if NET10_0_OR_GREATER
             return query.ExecuteUpdate(setters => setters.SetProperty(property, updateExpression));
 #else
-            return query.ExecuteUpdate(setters => setters.SetProperty(property.Compile(), updateExpression.Compile()));
+            return query.ExecuteUpdate(BuildSetPropertyExpression(property, updateExpression));
 #endif
         }
 
@@ -29,7 +30,7 @@ namespace Canducci.QueryValidation.Extensions
             #if NET10_0_OR_GREATER
             return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, updateExpression), cancellationToken);
 #else
-            return query.ExecuteUpdateAsync(setters => setters.SetProperty(property.Compile(), updateExpression.Compile()), cancellationToken);
+            return query.ExecuteUpdateAsync(BuildSetPropertyExpression(property, updateExpression), cancellationToken);
 #endif
         }
 
@@ -38,7 +39,11 @@ namespace Canducci.QueryValidation.Extensions
         {
             ValidateArguments(query, property, value);
             Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Subtract);
+#if NET10_0_OR_GREATER
             return query.ExecuteUpdate(setters => setters.SetProperty(property, updateExpression));
+#else
+            return query.ExecuteUpdate(BuildSetPropertyExpression(property, updateExpression));
+#endif
         }
 
         public static Task<int> DecrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, CancellationToken cancellationToken = default)
@@ -46,7 +51,21 @@ namespace Canducci.QueryValidation.Extensions
         {
             ValidateArguments(query, property, value);
             Expression<Func<TEntity, TProperty>> updateExpression = BuildUpdateExpression(property, value, ExpressionType.Subtract);
+#if NET10_0_OR_GREATER
             return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, updateExpression), cancellationToken);
+#else
+            return query.ExecuteUpdateAsync(BuildSetPropertyExpression(property, updateExpression), cancellationToken);
+#endif
+        }
+
+        private static Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> BuildSetPropertyExpression<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property, Expression<Func<TEntity, TProperty>> value)
+        {
+            ParameterExpression setters = Expression.Parameter(typeof(SetPropertyCalls<TEntity>), "setters");
+            MethodInfo method = typeof(SetPropertyCalls<TEntity>).GetMethods()
+                .Single(m => m.Name == "SetProperty" && m.IsGenericMethodDefinition && m.GetParameters().Length == 2 && m.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>) && m.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>))
+                .MakeGenericMethod(typeof(TProperty));
+            MethodCallExpression call = Expression.Call(setters, method, property, value);
+            return Expression.Lambda<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>>(call, setters);
         }
 
         private static void ValidateArguments<TEntity, TProperty>(IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value)
