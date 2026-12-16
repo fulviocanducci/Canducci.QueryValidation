@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Canducci.QueryValidation.Tests.Providers.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using NUnit.Framework;
 using Testcontainers.PostgreSql;
 
 namespace Canducci.QueryValidation.Tests.Providers.PostgreSql
