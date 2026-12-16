@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Canducci.QueryValidation.Tests.Providers.Infrastructure;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
 using Testcontainers.MsSql;
@@ -18,7 +19,13 @@ namespace Canducci.QueryValidation.Tests.Providers.SqlServer
                 .Build();
 
             await _container.StartAsync();
-            ConnectionString = _container.GetConnectionString();
+
+            SqlConnectionStringBuilder connectionString = new SqlConnectionStringBuilder(_container.GetConnectionString())
+            {
+                InitialCatalog = "queryvalidation"
+            };
+
+            ConnectionString = connectionString.ConnectionString;
         }
 
         protected override async Task StopDatabaseAsync()
