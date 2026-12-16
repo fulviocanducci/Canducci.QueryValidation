@@ -59,39 +59,62 @@ namespace Canducci.QueryValidation.Extensions
 #endif
         }
 
+        public static int IncrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate)
+            where TEntity : class
+        {
+            ValidateFilterArguments(query, property, value, predicate);
+            return query.Where(predicate).IncrementBy(property, value);
+        }
+
+        public static Task<int> IncrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+            where TEntity : class
+        {
+            ValidateFilterArguments(query, property, value, predicate);
+            return query.Where(predicate).IncrementByAsync(property, value, cancellationToken);
+        }
+
+        public static int DecrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate)
+            where TEntity : class
+        {
+            ValidateFilterArguments(query, property, value, predicate);
+            return query.Where(predicate).DecrementBy(property, value);
+        }
+
+        public static Task<int> DecrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+            where TEntity : class
+        {
+            ValidateFilterArguments(query, property, value, predicate);
+            return query.Where(predicate).DecrementByAsync(property, value, cancellationToken);
+        }
+
 #if !NET10_0_OR_GREATER
-        private static Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> BuildSettersExpression<TEntity, TProperty>(
-            Expression<Func<TEntity, TProperty>> property,
-            Expression<Func<TEntity, TProperty>> value)
+        private static Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> BuildSettersExpression<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property, Expression<Func<TEntity, TProperty>> value)
         {
             ParameterExpression setters = Expression.Parameter(typeof(SetPropertyCalls<TEntity>), "setters");
-            MethodInfo setProperty = typeof(SetPropertyCalls<TEntity>)
-                .GetMethods(BindingFlags.Public | BindingFlags.Instance)
-                .Single(method =>
-                    method.Name == "SetProperty" &&
-                    method.IsGenericMethodDefinition &&
-                    method.GetParameters().Length == 2 &&
-                    method.GetParameters()[0].ParameterType.IsGenericType &&
-                    method.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>) &&
-                    method.GetParameters()[1].ParameterType.IsGenericType &&
-                    method.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>))
-                .MakeGenericMethod(typeof(TProperty));
-
+            MethodInfo setProperty = typeof(SetPropertyCalls<TEntity>).GetMethods(BindingFlags.Public | BindingFlags.Instance).Single(method => method.Name == "SetProperty" && method.IsGenericMethodDefinition && method.GetParameters().Length == 2 && method.GetParameters()[0].ParameterType.IsGenericType && method.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>) && method.GetParameters()[1].ParameterType.IsGenericType && method.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>)).MakeGenericMethod(typeof(TProperty));
             MethodCallExpression body = Expression.Call(setters, setProperty, property, value);
             return Expression.Lambda<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>>(body, setters);
         }
 #endif
 
-        private static void ValidateArguments<TEntity, TProperty>(
-            IQueryable<TEntity> query,
-            Expression<Func<TEntity, TProperty>> property,
-            TProperty value)
+        private static void ValidateFilterArguments<TEntity, TProperty>(IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate)
+        {
+            ValidateArguments(query, property, value);
+            Utils.ArgumentNullExceptionOrContinue(predicate, nameof(predicate));
+        }
+
+        private static void ValidateArguments<TEntity, TProperty>(IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value)
         {
             Utils.ArgumentNullExceptionOrContinue(query, nameof(query));
             Utils.ArgumentNullExceptionOrContinue(property, nameof(property));
+            Expression propertyBody = property.Body is UnaryExpression unary && unary.NodeType == ExpressionType.Convert ? unary.Operand : property.Body;
+            if (!(propertyBody is MemberExpression member) || !(member.Member is PropertyInfo))
+            {
+                throw new ArgumentException("The selector must reference a numeric property.", nameof(property));
+            }
 
-            Type propertyType = Nullable.GetUnderlyingType(property.Body.Type) ?? property.Body.Type;
-            if (!IsNumericType(propertyType))
+            Type propertyType = Nullable.GetUnderlyingType(propertyBody.Type) ?? propertyBody.Type;
+            if (!Utils.IsNumericType(propertyType))
             {
                 throw new ArgumentException("The selected property must be numeric.", nameof(property));
             }
@@ -102,35 +125,11 @@ namespace Canducci.QueryValidation.Extensions
             }
         }
 
-        private static Expression<Func<TEntity, TProperty>> BuildUpdateExpression<TEntity, TProperty>(
-            Expression<Func<TEntity, TProperty>> property,
-            TProperty value,
-            ExpressionType operation)
+        private static Expression<Func<TEntity, TProperty>> BuildUpdateExpression<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property, TProperty value, ExpressionType operation)
         {
             Expression valueExpression = Utils.CreateTypedConstant(value, property.Body.Type);
             BinaryExpression body = Expression.MakeBinary(operation, property.Body, valueExpression);
             return Expression.Lambda<Func<TEntity, TProperty>>(body, property.Parameters);
-        }
-
-        private static bool IsNumericType(Type type)
-        {
-            switch (Type.GetTypeCode(type))
-            {
-                case TypeCode.Byte:
-                case TypeCode.Decimal:
-                case TypeCode.Double:
-                case TypeCode.Int16:
-                case TypeCode.Int32:
-                case TypeCode.Int64:
-                case TypeCode.SByte:
-                case TypeCode.Single:
-                case TypeCode.UInt16:
-                case TypeCode.UInt32:
-                case TypeCode.UInt64:
-                    return true;
-                default:
-                    return false;
-            }
         }
     }
 }
