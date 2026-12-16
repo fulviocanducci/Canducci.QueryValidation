@@ -65,3 +65,37 @@ jobs:
           name: test-results
           path: "**/TestResults/*.trx"
           if-no-files-found: ignore
+
+  provider-integration-tests:
+    name: Integration tests (${{ matrix.provider }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [SqlServer, PostgreSql, MySql]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore provider tests
+        run: dotnet restore Canducci.QueryValidation.Tests.Providers/Canducci.QueryValidation.Tests.Providers.csproj
+
+      - name: Build provider tests
+        run: dotnet build Canducci.QueryValidation.Tests.Providers/Canducci.QueryValidation.Tests.Providers.csproj --configuration Release --no-restore
+
+      - name: Run provider integration tests
+        run: dotnet test Canducci.QueryValidation.Tests.Providers/Canducci.QueryValidation.Tests.Providers.csproj --configuration Release --no-build --filter "FullyQualifiedName~${{ matrix.provider }}IntegrationTests" --logger "console;verbosity=detailed" --logger "trx;LogFileName=${{ matrix.provider }}-results.trx"
+
+      - name: Upload provider test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.provider }}-test-results
+          path: "**/TestResults/*.trx"
+          if-no-files-found: ignore
