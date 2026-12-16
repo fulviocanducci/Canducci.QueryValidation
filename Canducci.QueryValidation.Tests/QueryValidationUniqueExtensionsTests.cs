@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Canducci.QueryValidation.Extensions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 
 namespace Canducci.QueryValidation.Tests
@@ -22,6 +23,8 @@ namespace Canducci.QueryValidation.Tests
 
             DbContextOptions<TestDbContext> options = new DbContextOptionsBuilder<TestDbContext>()
                 .UseSqlite(_connection)
+                .LogTo(message => TestContext.Progress.WriteLine(message), LogLevel.Information)
+                .EnableSensitiveDataLogging()
                 .Options;
 
             _context = new TestDbContext(options);
