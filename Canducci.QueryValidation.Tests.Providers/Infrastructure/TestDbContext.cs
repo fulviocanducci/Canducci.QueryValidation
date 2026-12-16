@@ -9,6 +9,13 @@ namespace Canducci.QueryValidation.Tests.Providers.Infrastructure
         }
 
         public DbSet<Score> Scores => Set<Score>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Score>()
+                .Property(x => x.Id)
+                .ValueGeneratedNever();
+        }
     }
 
     public sealed class Score
