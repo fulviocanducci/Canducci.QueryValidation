@@ -16,5 +16,6 @@ namespace Canducci.QueryValidation.Tests
         public int Id { get; set; }
         public string Email { get; set; } = string.Empty;
         public int Score { get; set; }
+        public int? NullableScore { get; set; }
     }
 }
