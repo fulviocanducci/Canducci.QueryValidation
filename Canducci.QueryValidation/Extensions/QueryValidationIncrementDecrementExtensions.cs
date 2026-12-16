@@ -11,8 +11,7 @@ namespace Canducci.QueryValidation.Extensions
 {
     public static class QueryValidationIncrementDecrementExtensions
     {
-        public static int IncrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value)
-            where TEntity : class
+        public static int IncrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value) where TEntity : class
         {
             ValidateArguments(query, property, value);
             Expression<Func<TEntity, TProperty>> update = BuildUpdateExpression(property, value, ExpressionType.Add);
@@ -23,8 +22,7 @@ namespace Canducci.QueryValidation.Extensions
 #endif
         }
 
-        public static Task<int> IncrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, CancellationToken cancellationToken = default)
-            where TEntity : class
+        public static Task<int> IncrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, CancellationToken cancellationToken = default) where TEntity : class
         {
             ValidateArguments(query, property, value);
             Expression<Func<TEntity, TProperty>> update = BuildUpdateExpression(property, value, ExpressionType.Add);
@@ -35,8 +33,7 @@ namespace Canducci.QueryValidation.Extensions
 #endif
         }
 
-        public static int DecrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value)
-            where TEntity : class
+        public static int DecrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value) where TEntity : class
         {
             ValidateArguments(query, property, value);
             Expression<Func<TEntity, TProperty>> update = BuildUpdateExpression(property, value, ExpressionType.Subtract);
@@ -47,8 +44,7 @@ namespace Canducci.QueryValidation.Extensions
 #endif
         }
 
-        public static Task<int> DecrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, CancellationToken cancellationToken = default)
-            where TEntity : class
+        public static Task<int> DecrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, CancellationToken cancellationToken = default) where TEntity : class
         {
             ValidateArguments(query, property, value);
             Expression<Func<TEntity, TProperty>> update = BuildUpdateExpression(property, value, ExpressionType.Subtract);
@@ -59,29 +55,25 @@ namespace Canducci.QueryValidation.Extensions
 #endif
         }
 
-        public static int IncrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate)
-            where TEntity : class
+        public static int IncrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate) where TEntity : class
         {
             ValidateFilterArguments(query, property, value, predicate);
             return query.Where(predicate).IncrementBy(property, value);
         }
 
-        public static Task<int> IncrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
-            where TEntity : class
+        public static Task<int> IncrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default) where TEntity : class
         {
             ValidateFilterArguments(query, property, value, predicate);
             return query.Where(predicate).IncrementByAsync(property, value, cancellationToken);
         }
 
-        public static int DecrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate)
-            where TEntity : class
+        public static int DecrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate) where TEntity : class
         {
             ValidateFilterArguments(query, property, value, predicate);
             return query.Where(predicate).DecrementBy(property, value);
         }
 
-        public static Task<int> DecrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
-            where TEntity : class
+        public static Task<int> DecrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default) where TEntity : class
         {
             ValidateFilterArguments(query, property, value, predicate);
             return query.Where(predicate).DecrementByAsync(property, value, cancellationToken);
