@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Canducci.QueryValidation.Tests.Providers.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using NUnit.Framework;
 using Testcontainers.MySql;
 
 namespace Canducci.QueryValidation.Tests.Providers.MySql
