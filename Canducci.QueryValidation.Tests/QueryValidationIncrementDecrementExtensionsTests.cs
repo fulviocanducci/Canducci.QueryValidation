@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Canducci.QueryValidation.Extensions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 
 namespace Canducci.QueryValidation.Tests
@@ -20,7 +21,11 @@ namespace Canducci.QueryValidation.Tests
         {
             _connection = new SqliteConnection("Data Source=:memory:");
             await _connection.OpenAsync();
-            DbContextOptions<TestDbContext> options = new DbContextOptionsBuilder<TestDbContext>().UseSqlite(_connection).Options;
+            DbContextOptions<TestDbContext> options = new DbContextOptionsBuilder<TestDbContext>()
+                .UseSqlite(_connection)
+                .LogTo(message => TestContext.Progress.WriteLine(message), LogLevel.Information)
+                .EnableSensitiveDataLogging()
+                .Options;
             _context = new TestDbContext(options);
             await _context.Database.EnsureCreatedAsync();
             await _context.Users.AddRangeAsync(new User { Id = 1, Email = "one@example.com", Score = 10, NullableScore = 10 }, new User { Id = 2, Email = "two@example.com", Score = 20, NullableScore = 20 }, new User { Id = 3, Email = "three@example.com", Score = 30, NullableScore = 30 });
