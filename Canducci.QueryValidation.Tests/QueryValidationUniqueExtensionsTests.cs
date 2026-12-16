@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Canducci.QueryValidation.Extensions;
 using Microsoft.Data.Sqlite;
@@ -86,6 +87,26 @@ namespace Canducci.QueryValidation.Tests
             bool result = await _context.Users.IsUniqueAsync(x => x.Email, "new@example.com", x => x.Id, id);
 
             Assert.That(result, Is.True);
+        }
+
+        [Test]
+        public void IsUniqueAsync_ThrowsOperationCanceledException_WhenTokenIsCanceled()
+        {
+            using CancellationTokenSource source = new CancellationTokenSource();
+            source.Cancel();
+
+            Assert.CatchAsync<System.OperationCanceledException>(async () =>
+                await _context.Users.IsUniqueAsync(x => x.Email, "new@example.com", source.Token));
+        }
+
+        [Test]
+        public void IsUniqueAsync_WithId_ThrowsOperationCanceledException_WhenTokenIsCanceled()
+        {
+            using CancellationTokenSource source = new CancellationTokenSource();
+            source.Cancel();
+
+            Assert.CatchAsync<System.OperationCanceledException>(async () =>
+                await _context.Users.IsUniqueAsync(x => x.Email, "new@example.com", x => x.Id, 1, source.Token));
         }
         [Test]
         public void IncrementBy_UpdatesMatchingRows()

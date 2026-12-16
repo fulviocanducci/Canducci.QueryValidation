@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Canducci.QueryValidation.Extensions
@@ -18,14 +19,14 @@ namespace Canducci.QueryValidation.Extensions
             return !query.Any(predicate);
         }
 
-        public static async Task<bool> IsUniqueAsync<TEntity, TValue>(this IQueryable<TEntity> query, Expression<Func<TEntity, TValue>> property, TValue value)
+        public static async Task<bool> IsUniqueAsync<TEntity, TValue>(this IQueryable<TEntity> query, Expression<Func<TEntity, TValue>> property, TValue value, CancellationToken cancellationToken = default)
         {
             Utils.ArgumentNullExceptionOrContinue(query, nameof(query));
             Utils.ArgumentNullExceptionOrContinue(property, nameof(property));
 
             Expression<Func<TEntity, bool>> predicate = BuildPredicate(property, value);
 
-            return !await query.AnyAsync(predicate).ConfigureAwait(false);
+            return !await query.AnyAsync(predicate, cancellationToken).ConfigureAwait(false);
         }
 
         public static bool IsUnique<TEntity, TValue, TId>(this IQueryable<TEntity> query, Expression<Func<TEntity, TValue>> property, TValue value, Expression<Func<TEntity, TId>> idProperty, TId id)
@@ -39,7 +40,7 @@ namespace Canducci.QueryValidation.Extensions
             return !query.Any(predicate);
         }
 
-        public static async Task<bool> IsUniqueAsync<TEntity, TValue, TId>(this IQueryable<TEntity> query, Expression<Func<TEntity, TValue>> property, TValue value, Expression<Func<TEntity, TId>> idProperty, TId? id)
+        public static async Task<bool> IsUniqueAsync<TEntity, TValue, TId>(this IQueryable<TEntity> query, Expression<Func<TEntity, TValue>> property, TValue value, Expression<Func<TEntity, TId>> idProperty, TId? id, CancellationToken cancellationToken = default)
         {
             Utils.ArgumentNullExceptionOrContinue(query, nameof(query));
             Utils.ArgumentNullExceptionOrContinue(property, nameof(property));
@@ -47,7 +48,7 @@ namespace Canducci.QueryValidation.Extensions
 
             Expression<Func<TEntity, bool>> predicate = BuildPredicate(property, value, idProperty, id);
 
-            return !await query.AnyAsync(predicate).ConfigureAwait(false);
+            return !await query.AnyAsync(predicate, cancellationToken).ConfigureAwait(false);
         }
 
         private static Expression<Func<TEntity, bool>> BuildPredicate<TEntity, TValue>(Expression<Func<TEntity, TValue>> property, TValue value)
