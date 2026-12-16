@@ -22,6 +22,27 @@ namespace Canducci.QueryValidation.Extensions
             return Equals(id, Activator.CreateInstance(type));
         }
 
+        internal static bool IsNumericType(Type type)
+        {
+            switch (Type.GetTypeCode(type))
+            {
+                case TypeCode.Byte:
+                case TypeCode.Decimal:
+                case TypeCode.Double:
+                case TypeCode.Int16:
+                case TypeCode.Int32:
+                case TypeCode.Int64:
+                case TypeCode.SByte:
+                case TypeCode.Single:
+                case TypeCode.UInt16:
+                case TypeCode.UInt32:
+                case TypeCode.UInt64:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         internal static Expression CreateTypedConstant<TValue>(TValue value, Type targetType)
         {
             Type? underlyingType = Nullable.GetUnderlyingType(targetType);
