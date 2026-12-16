@@ -33,8 +33,8 @@ namespace Canducci.QueryValidation.Tests.Providers.Infrastructure
             options.LogTo(SqlLogger.Capture, LogLevel.Information);
 
             _context = new TestDbContext(options.Options);
-            await _context.Database.EnsureDeletedAsync();
             await _context.Database.EnsureCreatedAsync();
+            await _context.Scores.ExecuteDeleteAsync();
             await _context.Scores.AddRangeAsync(
                 new Score { Id = 1, ScoreValue = 10 },
                 new Score { Id = 2, ScoreValue = 20 });
