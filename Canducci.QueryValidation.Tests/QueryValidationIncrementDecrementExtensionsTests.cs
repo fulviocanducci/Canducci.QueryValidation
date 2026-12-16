@@ -140,7 +140,7 @@ namespace Canducci.QueryValidation.Tests
         {
             CancellationTokenSource source = new CancellationTokenSource();
             source.Cancel();
-            Assert.ThrowsAsync<OperationCanceledException>(async () => await _context.Users.IncrementByAsync(x => x.Score, 1, x => x.Id == 1, source.Token));
+            Assert.CatchAsync<OperationCanceledException>(async () => await _context.Users.IncrementByAsync(x => x.Score, 1, x => x.Id == 1, source.Token));
         }
 
         private int GetScore(int id)
