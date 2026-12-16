@@ -14,6 +14,7 @@ namespace Canducci.QueryValidation.Tests.Providers.MySql
         protected override async Task StartDatabaseAsync()
         {
             _container = new MySqlBuilder()
+                .WithImage("mysql:8.4")
                 .WithDatabase("queryvalidation")
                 .WithUsername("queryvalidation")
                 .WithPassword("Str0ng_Passw0rd!")
