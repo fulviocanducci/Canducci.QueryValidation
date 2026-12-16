@@ -43,6 +43,70 @@ namespace Canducci.QueryValidation.Tests
         }
 
         [Test]
+        public void IsUnique_ReturnsTrue_WhenValueDoesNotExist()
+        {
+            bool result = _context.Users.IsUnique(x => x.Email, "new@example.com");
+
+            Assert.That(result, Is.True);
+        }
+
+        [Test]
+        public void IsUnique_ReturnsFalse_WhenValueAlreadyExists()
+        {
+            bool result = _context.Users.IsUnique(x => x.Email, "first@example.com");
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void IsUnique_WithId_ReturnsTrue_WhenExistingValueBelongsToCurrentId()
+        {
+            bool result = _context.Users.IsUnique(x => x.Email, "first@example.com", x => x.Id, 1);
+
+            Assert.That(result, Is.True);
+        }
+
+        [Test]
+        public void IsUnique_WithId_ReturnsFalse_WhenValueBelongsToAnotherId()
+        {
+            bool result = _context.Users.IsUnique(x => x.Email, "first@example.com", x => x.Id, 2);
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void IsUnique_WithDefaultId_ReturnsFalse_WhenValueAlreadyExists()
+        {
+            bool result = _context.Users.IsUnique(x => x.Email, "first@example.com", x => x.Id, 0);
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void IsUnique_ThrowsArgumentNullException_WhenQueryIsNull()
+        {
+            IQueryable<User> query = null!;
+
+            Assert.Throws<System.ArgumentNullException>(() => query.IsUnique(x => x.Email, "new@example.com"));
+        }
+
+        [Test]
+        public void IsUnique_ThrowsArgumentNullException_WhenPropertyIsNull()
+        {
+            System.Linq.Expressions.Expression<System.Func<User, string>> property = null!;
+
+            Assert.Throws<System.ArgumentNullException>(() => _context.Users.IsUnique(property, "new@example.com"));
+        }
+
+        [Test]
+        public void IsUnique_WithId_ThrowsArgumentNullException_WhenIdPropertyIsNull()
+        {
+            System.Linq.Expressions.Expression<System.Func<User, int>> idProperty = null!;
+
+            Assert.Throws<System.ArgumentNullException>(() => _context.Users.IsUnique(x => x.Email, "first@example.com", idProperty, 1));
+        }
+
+        [Test]
         public async Task IsUniqueAsync_ReturnsTrue_WhenValueDoesNotExist()
         {
             bool result = await _context.Users.IsUniqueAsync(x => x.Email, "new@example.com");
