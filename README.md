@@ -116,7 +116,7 @@ int affected = dbContext.Products
     .ToggleBy(x => x.IsActive, x => x.CategoryId == categoryId);
 ```
 
-Both synchronous and asynchronous predicate overloads are available. The asynchronous methods accept an optional `CancellationToken`. Only properties of type `bool` are accepted; nullable Boolean properties are intentionally excluded because SQL `NOT NULL` remains `NULL`.
+Both synchronous and asynchronous predicate overloads are available. The asynchronous methods accept an optional `CancellationToken`. Only properties of type `bool` are accepted; nullable Boolean properties are intentionally excluded because SQL's `NOT` operator returns `NULL` when applied to `NULL`.
 
 ## Multiply numeric properties
 
@@ -135,7 +135,7 @@ int affected = dbContext.Products
     .MultiplyBy(x => x.Price, 1.10m, x => x.CategoryId == categoryId);
 ```
 
-The supported numeric CLR types are `byte`, `sbyte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `decimal`, `float` and `double`. Nullable numeric properties are supported when a non-null factor is provided. Synchronous and asynchronous predicate overloads are available, and async methods accept an optional `CancellationToken`.
+The supported numeric CLR types are `byte`, `sbyte`, `short`, `ushort`, `int`, `uint`, `long`, `decimal`, `float` and `double`. Nullable numeric properties are supported when a non-null factor is provided. `ulong` is excluded because it has no consistent arithmetic translation across all supported relational providers. Synchronous and asynchronous predicate overloads are available, and async methods accept an optional `CancellationToken`.
 
 A factor of zero sets the selected values to zero; a negative factor is also valid when supported by the property type and database mapping.
 
