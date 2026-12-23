@@ -23,7 +23,7 @@ namespace Canducci.QueryValidation.Tests
             DbContextOptions<TestDbContext> options = new DbContextOptionsBuilder<TestDbContext>().UseSqlite(_connection).Options;
             _context = new TestDbContext(options);
             await _context.Database.EnsureCreatedAsync();
-            await _context.Users.AddRangeAsync(new User { Id = 1, Email = "one@example.com", IntegerValue = 4, LongValue = 5, NullableIntegerValue = 6, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d }, new User { Id = 2, Email = "two@example.com", IntegerValue = 4, LongValue = 5, NullableIntegerValue = 6, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d }, new User { Id = 3, Email = "three@example.com", IntegerValue = 4, LongValue = 5, NullableIntegerValue = 6, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d });
+            await _context.Users.AddRangeAsync(new User { Id = 1, Email = "one@example.com", ByteValue = 2, SByteValue = 2, ShortValue = 2, UShortValue = 2, UIntValue = 2, ULongValue = 2, IntegerValue = 4, LongValue = 5, NullableIntegerValue = 6, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d }, new User { Id = 2, Email = "two@example.com", IntegerValue = 4, LongValue = 5, NullableIntegerValue = 6, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d }, new User { Id = 3, Email = "three@example.com", IntegerValue = 4, LongValue = 5, NullableIntegerValue = 6, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d });
             await _context.SaveChangesAsync();
         }
 
@@ -32,6 +32,55 @@ namespace Canducci.QueryValidation.Tests
         {
             await _context.DisposeAsync();
             await _connection.DisposeAsync();
+        }
+
+
+        [Test]
+        public void MultiplyBy_SupportsByteProperties()
+        {
+            int affected = _context.Users.Where(x => x.Id == 1).MultiplyBy(x => x.ByteValue, (byte)3);
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(GetValue(x => x.ByteValue, 1), Is.EqualTo((byte)6));
+        }
+
+        [Test]
+        public void MultiplyBy_SupportsSByteProperties()
+        {
+            int affected = _context.Users.Where(x => x.Id == 1).MultiplyBy(x => x.SByteValue, (sbyte)3);
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(GetValue(x => x.SByteValue, 1), Is.EqualTo((sbyte)6));
+        }
+
+        [Test]
+        public void MultiplyBy_SupportsShortProperties()
+        {
+            int affected = _context.Users.Where(x => x.Id == 1).MultiplyBy(x => x.ShortValue, (short)3);
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(GetValue(x => x.ShortValue, 1), Is.EqualTo((short)6));
+        }
+
+        [Test]
+        public void MultiplyBy_SupportsUShortProperties()
+        {
+            int affected = _context.Users.Where(x => x.Id == 1).MultiplyBy(x => x.UShortValue, (ushort)3);
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(GetValue(x => x.UShortValue, 1), Is.EqualTo((ushort)6));
+        }
+
+        [Test]
+        public void MultiplyBy_SupportsUIntProperties()
+        {
+            int affected = _context.Users.Where(x => x.Id == 1).MultiplyBy(x => x.UIntValue, 3U);
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(GetValue(x => x.UIntValue, 1), Is.EqualTo(6U));
+        }
+
+        [Test]
+        public void MultiplyBy_SupportsULongProperties()
+        {
+            int affected = _context.Users.Where(x => x.Id == 1).MultiplyBy(x => x.ULongValue, 3UL);
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(GetValue(x => x.ULongValue, 1), Is.EqualTo(6UL));
         }
 
         [Test]
