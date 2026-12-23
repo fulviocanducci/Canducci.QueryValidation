@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using System;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
@@ -13,14 +11,14 @@ namespace Canducci.QueryValidation.Extensions
         {
             Utils.ValidateNumericArguments(query, property, value);
             Expression<Func<TEntity, TProperty>> update = Utils.BuildBinaryUpdateExpression(property, value, ExpressionType.Multiply);
-return Utils.ExecuteUpdate(query, property, update);
+            return Utils.ExecuteUpdate(query, property, update);
         }
 
         public static Task<int> MultiplyByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, CancellationToken cancellationToken = default) where TEntity : class
         {
             Utils.ValidateNumericArguments(query, property, value);
             Expression<Func<TEntity, TProperty>> update = Utils.BuildBinaryUpdateExpression(property, value, ExpressionType.Multiply);
-return Utils.ExecuteUpdateAsync(query, property, update, cancellationToken);
+            return Utils.ExecuteUpdateAsync(query, property, update, cancellationToken);
         }
 
         public static int MultiplyBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate) where TEntity : class
