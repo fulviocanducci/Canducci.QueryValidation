@@ -1,8 +1,11 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using System;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Canducci.QueryValidation.Extensions
 {
@@ -146,6 +149,43 @@ namespace Canducci.QueryValidation.Extensions
             ParameterExpression setters = Expression.Parameter(typeof(SetPropertyCalls<TEntity>), "setters");
             MethodCallExpression body = Expression.Call(setters, SetPropertyMethod<TEntity, TProperty>.Method, property, value);
             return Expression.Lambda<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>>(body, setters);
+        }
+
+
+        internal static TProperty CreateNumericOne<TProperty>()
+        {
+            Type propertyType = Nullable.GetUnderlyingType(typeof(TProperty)) ?? typeof(TProperty);
+            object value = propertyType == typeof(byte) ? (object)(byte)1
+                : propertyType == typeof(sbyte) ? (sbyte)1
+                : propertyType == typeof(short) ? (short)1
+                : propertyType == typeof(ushort) ? (ushort)1
+                : propertyType == typeof(int) ? 1
+                : propertyType == typeof(uint) ? 1U
+                : propertyType == typeof(long) ? 1L
+                : propertyType == typeof(ulong) ? 1UL
+                : propertyType == typeof(float) ? 1F
+                : propertyType == typeof(double) ? 1D
+                : propertyType == typeof(decimal) ? 1M
+                : throw new ArgumentException("The selected property must be numeric.", nameof(TProperty));
+            return (TProperty)Convert.ChangeType(value, propertyType);
+        }
+
+        internal static int ExecuteUpdate<TEntity, TProperty>(IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, Expression<Func<TEntity, TProperty>> update) where TEntity : class
+        {
+#if NET10_0_OR_GREATER
+            return query.ExecuteUpdate(setters => setters.SetProperty(property, update));
+#else
+            return query.ExecuteUpdate(BuildSettersExpression(property, update));
+#endif
+        }
+
+        internal static Task<int> ExecuteUpdateAsync<TEntity, TProperty>(IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, Expression<Func<TEntity, TProperty>> update, CancellationToken cancellationToken = default) where TEntity : class
+        {
+#if NET10_0_OR_GREATER
+            return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, update), cancellationToken);
+#else
+            return query.ExecuteUpdateAsync(BuildSettersExpression(property, update), cancellationToken);
+#endif
         }
 
         internal static void ArgumentNullExceptionOrContinue<T>(T value, string parameterName)
