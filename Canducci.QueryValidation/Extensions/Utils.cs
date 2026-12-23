@@ -95,6 +95,23 @@ namespace Canducci.QueryValidation.Extensions
             }
         }
 
+
+        internal static bool IsMultiplySupportedNumericType(Type type)
+        {
+            return IsNumericType(type) && type != typeof(ulong);
+        }
+
+        internal static void ValidateMultiplyArguments<TEntity, TProperty>(IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value)
+        {
+            ValidateNumericArguments(query, property, value);
+            Type propertyType = Nullable.GetUnderlyingType(property.Body.Type) ?? property.Body.Type;
+
+            if (!IsMultiplySupportedNumericType(propertyType))
+            {
+                throw new ArgumentException("The selected property type is not supported by all EF Core relational providers.", nameof(property));
+            }
+        }
+
         internal static void ValidateBooleanProperty<TEntity, TProperty>(IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property)
         {
             ValidateQueryAndProperty(query, property);
@@ -133,8 +150,20 @@ namespace Canducci.QueryValidation.Extensions
         {
             Expression propertyBody = GetPropertyBody(property);
             Expression valueExpression = CreateTypedConstant(value, propertyBody.Type);
-            BinaryExpression body = Expression.MakeBinary(operation, propertyBody, valueExpression);
-            return Expression.Lambda<Func<TEntity, TProperty>>(body, property.Parameters);
+            Type propertyType = Nullable.GetUnderlyingType(propertyBody.Type) ?? propertyBody.Type;
+
+            if (operation == ExpressionType.Multiply && (propertyType == typeof(byte) || propertyType == typeof(sbyte)))
+            {
+                Type promotedType = Nullable.GetUnderlyingType(propertyBody.Type) == null ? typeof(int) : typeof(int?);
+                Expression left = Expression.Convert(propertyBody, promotedType);
+                Expression right = Expression.Convert(valueExpression, promotedType);
+                BinaryExpression promotedBody = Expression.MakeBinary(operation, left, right);
+                Expression body = Expression.Convert(promotedBody, propertyBody.Type);
+                return Expression.Lambda<Func<TEntity, TProperty>>(body, property.Parameters);
+            }
+
+            BinaryExpression updateBody = Expression.MakeBinary(operation, propertyBody, valueExpression);
+            return Expression.Lambda<Func<TEntity, TProperty>>(updateBody, property.Parameters);
         }
 
         internal static Expression<Func<TEntity, TProperty>> BuildNotUpdateExpression<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property)
