@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Reflection;
 using System.Threading.Tasks;
 using Canducci.QueryValidation.Extensions;
 using Microsoft.Data.Sqlite;
@@ -155,6 +154,12 @@ namespace Canducci.QueryValidation.Tests
         public void CreateTypedConstant_WithIncompatibleValue_ThrowsArgumentException()
         {
             Assert.Throws<ArgumentException>(() => Utils.CreateTypedConstant("10", typeof(int)));
+        }
+
+        [Test]
+        public void CreateTypedConstant_WithIncompatibleNullableValue_ThrowsArgumentException()
+        {
+            Assert.Throws<ArgumentException>(() => Utils.CreateTypedConstant(10L, typeof(int?)));
         }
 
         [Test]
@@ -345,7 +350,7 @@ namespace Canducci.QueryValidation.Tests
             Expression<Func<Microsoft.EntityFrameworkCore.Query.SetPropertyCalls<User>, Microsoft.EntityFrameworkCore.Query.SetPropertyCalls<User>>> expression = Utils.BuildSettersExpression(property, update);
             MethodCallExpression body = (MethodCallExpression)expression.Body;
             Assert.That(body.Method.Name, Is.EqualTo("SetProperty"));
-            Assert.That(body.Arguments, Has.Length.EqualTo(2));
+            Assert.That(body.Arguments.Count, Is.EqualTo(2));
         }
 
         [TestCase((byte)1)]
@@ -423,7 +428,7 @@ namespace Canducci.QueryValidation.Tests
             public byte? NullableByteValue { get; set; }
             public sbyte SByteValue { get; set; }
             public bool? NullableBoolean { get; set; }
-            public int NumberField;
+            public int NumberField = 0;
         }
     }
 }
