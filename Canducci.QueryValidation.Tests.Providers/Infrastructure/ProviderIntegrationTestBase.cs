@@ -100,7 +100,7 @@ namespace Canducci.QueryValidation.Tests.Providers.Infrastructure
 
             Assert.That(affected, Is.EqualTo(1));
             Assert.That(await GetActiveAsync(1), Is.False);
-            AssertGeneratedSql();
+            AssertGeneratedSql(propertyName: "IsActive");
         }
 
         [Test]
@@ -131,7 +131,7 @@ namespace Canducci.QueryValidation.Tests.Providers.Infrastructure
             Assert.That(await GetDecimalValueAsync(1), Is.EqualTo(5m));
             Assert.That(await GetFloatValueAsync(1), Is.EqualTo(3f));
             Assert.That(await GetDoubleValueAsync(1), Is.EqualTo(7d));
-            AssertGeneratedSql("*");
+            AssertGeneratedSql("*", "DoubleValue");
         }
 
         private async Task<int> GetScoreAsync(int id)
@@ -169,12 +169,12 @@ namespace Canducci.QueryValidation.Tests.Providers.Infrastructure
             return await _context.Scores.AsNoTracking().Where(x => x.Id == id).Select(x => x.DoubleValue).SingleAsync();
         }
 
-        private void AssertGeneratedSql(string? operation = null)
+        private void AssertGeneratedSql(string? operation = null, string propertyName = "ScoreValue")
         {
             string sql = SqlLogger.Commands;
 
             Assert.That(sql, Does.Contain("UPDATE").IgnoreCase);
-            Assert.That(sql, Does.Contain("ScoreValue").IgnoreCase);
+            Assert.That(sql, Does.Contain(propertyName).IgnoreCase);
             if (operation != null)
             {
                 Assert.That(sql, Does.Contain(operation));
