@@ -18,6 +18,12 @@ namespace Canducci.QueryValidation.Tests
         public int Score { get; set; }
         public int? NullableScore { get; set; }
         public bool IsActive { get; set; }
+        public byte ByteValue { get; set; }
+        public sbyte SByteValue { get; set; }
+        public short ShortValue { get; set; }
+        public ushort UShortValue { get; set; }
+        public uint UIntValue { get; set; }
+        public ulong ULongValue { get; set; }
         public int IntegerValue { get; set; }
         public long LongValue { get; set; }
         public int? NullableIntegerValue { get; set; }
