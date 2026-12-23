@@ -36,8 +36,8 @@ namespace Canducci.QueryValidation.Tests.Providers.Infrastructure
             await _context.Database.EnsureCreatedAsync();
             await _context.Scores.ExecuteDeleteAsync();
             await _context.Scores.AddRangeAsync(
-                new Score { Id = 1, ScoreValue = 10 },
-                new Score { Id = 2, ScoreValue = 20 });
+                new Score { Id = 1, ScoreValue = 10, IsActive = true, LongValue = 5, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d },
+                new Score { Id = 2, ScoreValue = 20, IsActive = true, LongValue = 5, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d });
             await _context.SaveChangesAsync();
             SqlLogger.Clear();
         }
@@ -90,6 +90,50 @@ namespace Canducci.QueryValidation.Tests.Providers.Infrastructure
             AssertGeneratedSql("+");
         }
 
+
+        [Test]
+        public async Task ToggleByAsync_GeneratesUpdateSqlAndInvertsBooleanValue()
+        {
+            int affected = await _context.Scores
+                .Where(x => x.Id == 1)
+                .ToggleByAsync(x => x.IsActive);
+
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(await GetActiveAsync(1), Is.False);
+            AssertGeneratedSql(propertyName: "IsActive");
+        }
+
+        [Test]
+        public async Task MultiplyByAsync_GeneratesUpdateSqlAndMultipliesIntegerValue()
+        {
+            int affected = await _context.Scores
+                .Where(x => x.Id == 1)
+                .MultiplyByAsync(x => x.ScoreValue, 3);
+
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(await GetScoreAsync(1), Is.EqualTo(30));
+            AssertGeneratedSql("*");
+        }
+
+        [Test]
+        public async Task MultiplyByAsync_SupportsLongDecimalFloatAndDoubleAcrossProviders()
+        {
+            int longAffected = await _context.Scores.Where(x => x.Id == 1).MultiplyByAsync(x => x.LongValue, 2L);
+            int decimalAffected = await _context.Scores.Where(x => x.Id == 1).MultiplyByAsync(x => x.DecimalValue, 2m);
+            int floatAffected = await _context.Scores.Where(x => x.Id == 1).MultiplyByAsync(x => x.FloatValue, 2f);
+            int doubleAffected = await _context.Scores.Where(x => x.Id == 1).MultiplyByAsync(x => x.DoubleValue, 2d);
+
+            Assert.That(longAffected, Is.EqualTo(1));
+            Assert.That(decimalAffected, Is.EqualTo(1));
+            Assert.That(floatAffected, Is.EqualTo(1));
+            Assert.That(doubleAffected, Is.EqualTo(1));
+            Assert.That(await GetLongValueAsync(1), Is.EqualTo(10L));
+            Assert.That(await GetDecimalValueAsync(1), Is.EqualTo(5m));
+            Assert.That(await GetFloatValueAsync(1), Is.EqualTo(3f));
+            Assert.That(await GetDoubleValueAsync(1), Is.EqualTo(7d));
+            AssertGeneratedSql("*", "DoubleValue");
+        }
+
         private async Task<int> GetScoreAsync(int id)
         {
             return await _context.Scores
@@ -99,13 +143,42 @@ namespace Canducci.QueryValidation.Tests.Providers.Infrastructure
                 .SingleAsync();
         }
 
-        private void AssertGeneratedSql(string operation)
+
+        private async Task<bool> GetActiveAsync(int id)
+        {
+            return await _context.Scores.AsNoTracking().Where(x => x.Id == id).Select(x => x.IsActive).SingleAsync();
+        }
+
+        private async Task<long> GetLongValueAsync(int id)
+        {
+            return await _context.Scores.AsNoTracking().Where(x => x.Id == id).Select(x => x.LongValue).SingleAsync();
+        }
+
+        private async Task<decimal> GetDecimalValueAsync(int id)
+        {
+            return await _context.Scores.AsNoTracking().Where(x => x.Id == id).Select(x => x.DecimalValue).SingleAsync();
+        }
+
+        private async Task<float> GetFloatValueAsync(int id)
+        {
+            return await _context.Scores.AsNoTracking().Where(x => x.Id == id).Select(x => x.FloatValue).SingleAsync();
+        }
+
+        private async Task<double> GetDoubleValueAsync(int id)
+        {
+            return await _context.Scores.AsNoTracking().Where(x => x.Id == id).Select(x => x.DoubleValue).SingleAsync();
+        }
+
+        private void AssertGeneratedSql(string? operation = null, string propertyName = "ScoreValue")
         {
             string sql = SqlLogger.Commands;
 
             Assert.That(sql, Does.Contain("UPDATE").IgnoreCase);
-            Assert.That(sql, Does.Contain("ScoreValue").IgnoreCase);
-            Assert.That(sql, Does.Contain(operation));
+            Assert.That(sql, Does.Contain(propertyName).IgnoreCase);
+            if (operation != null)
+            {
+                Assert.That(sql, Does.Contain(operation));
+            }
             Assert.That(sql, Does.Contain("WHERE").IgnoreCase);
         }
     }

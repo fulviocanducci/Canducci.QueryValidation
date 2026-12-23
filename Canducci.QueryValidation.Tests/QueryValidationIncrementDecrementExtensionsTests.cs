@@ -28,7 +28,7 @@ namespace Canducci.QueryValidation.Tests
                 .Options;
             _context = new TestDbContext(options);
             await _context.Database.EnsureCreatedAsync();
-            await _context.Users.AddRangeAsync(new User { Id = 1, Email = "one@example.com", Score = 10, NullableScore = 10 }, new User { Id = 2, Email = "two@example.com", Score = 20, NullableScore = 20 }, new User { Id = 3, Email = "three@example.com", Score = 30, NullableScore = 30 });
+            await _context.Users.AddRangeAsync(new User { Id = 1, Email = "one@example.com", Score = 10, NullableScore = 10, IsActive = true, IntegerValue = 4, LongValue = 5, NullableIntegerValue = 6, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d }, new User { Id = 2, Email = "two@example.com", Score = 20, NullableScore = 20, IsActive = true, IntegerValue = 4, LongValue = 5, NullableIntegerValue = 6, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d }, new User { Id = 3, Email = "three@example.com", Score = 30, NullableScore = 30, IsActive = true, IntegerValue = 4, LongValue = 5, NullableIntegerValue = 6, DecimalValue = 2.5m, FloatValue = 1.5f, DoubleValue = 3.5d });
             await _context.SaveChangesAsync();
         }
 

@@ -4,7 +4,7 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/Canducci.QueryValidation.svg)](https://www.nuget.org/packages/Canducci.QueryValidation)
 [![Check](https://github.com/fulviocanducci/Canducci.QueryValidation/actions/workflows/check.yml/badge.svg)](https://github.com/fulviocanducci/Canducci.QueryValidation/actions/workflows/check.yml)
 
-Check whether a property value already exists in an Entity Framework Core query. Use the same API for both create and update scenarios, synchronously or asynchronously. The package also provides atomic increment and decrement operations for numeric properties.
+Check whether a property value already exists in an Entity Framework Core query. Use the same API for both create and update scenarios, synchronously or asynchronously. The package also provides database-side update operations: increment, decrement, toggle Boolean values and multiply numeric values.
 
 ## Installation
 
@@ -99,9 +99,49 @@ int affected = await dbContext.Products
 
 The same predicate overloads are available for decrement operations and for synchronous execution.
 
+## Toggle Boolean properties
+
+Use `ToggleBy` or `ToggleByAsync` to invert a non-nullable Boolean property directly in the database:
+
+```csharp
+int affected = await dbContext.Products
+    .Where(x => x.Id == productId)
+    .ToggleByAsync(x => x.IsActive);
+```
+
+You can also pass a predicate directly:
+
+```csharp
+int affected = dbContext.Products
+    .ToggleBy(x => x.IsActive, x => x.CategoryId == categoryId);
+```
+
+Both synchronous and asynchronous predicate overloads are available. The asynchronous methods accept an optional `CancellationToken`. Only properties of type `bool` are accepted; nullable Boolean properties are intentionally excluded because SQL's `NOT` operator returns `NULL` when applied to `NULL`.
+
+## Multiply numeric properties
+
+Use `MultiplyBy` or `MultiplyByAsync` to multiply a numeric property by a factor in the database:
+
+```csharp
+int affected = await dbContext.Products
+    .Where(x => x.Id == productId)
+    .MultiplyByAsync(x => x.Stock, 2);
+```
+
+A predicate can be passed directly as well:
+
+```csharp
+int affected = dbContext.Products
+    .MultiplyBy(x => x.Price, 1.10m, x => x.CategoryId == categoryId);
+```
+
+The supported numeric CLR types are `byte`, `sbyte`, `short`, `ushort`, `int`, `uint`, `long`, `decimal`, `float` and `double`. Nullable numeric properties are supported when a non-null factor is provided. `ulong` is excluded because it has no consistent arithmetic translation across all supported relational providers. Synchronous and asynchronous predicate overloads are available, and async methods accept an optional `CancellationToken`.
+
+A factor of zero sets the selected values to zero; a negative factor is also valid when supported by the property type and database mapping.
+
 ### How it works
 
-These methods use Entity Framework Core's `ExecuteUpdate` API to generate a single SQL `UPDATE` statement. The arithmetic operation is performed by the database against the current column value:
+These methods use Entity Framework Core's `ExecuteUpdate` API to generate a single SQL `UPDATE` statement. Arithmetic and Boolean inversion are expressed in the update expression and evaluated by the database against the current column value:
 
 ```sql
 UPDATE "Products" AS p
@@ -113,7 +153,7 @@ The SQL syntax varies by database provider. For example, SQL Server uses its own
 
 Because the database performs the calculation as part of the update, the application does not need to load the entity, calculate a new value in memory and send that value back. This avoids the read-modify-write pattern in application code.
 
-The methods return the number of rows affected. They accept numeric properties and a non-null increment or decrement value. Async overloads also accept a `CancellationToken`.
+The methods return the number of rows affected. Increment, decrement and multiplication accept numeric properties and non-null values; toggle accepts non-nullable Boolean properties. Async overloads also accept a `CancellationToken`. The generated SQL is provider-specific, as handled by each EF Core relational provider; these APIs do not load entities or perform calculations in application memory. A provider must support EF Core's `ExecuteUpdate` operation and translation of the requested operator.
 
 **Note:** `ExecuteUpdate` executes immediately and bypasses the EF Core change tracker. Any already-tracked entity instances are not automatically updated; reload them if you need their in-memory values to reflect the database.
 
