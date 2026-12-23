@@ -139,7 +139,7 @@ namespace Canducci.QueryValidation.Tests
         [Test]
         public void CreateTypedConstant_WithNullReferenceTarget_CreatesNullConstant()
         {
-            ConstantExpression expression = (ConstantExpression)Utils.CreateTypedConstant<string>(null, typeof(string));
+            ConstantExpression expression = (ConstantExpression)Utils.CreateTypedConstant<string>(null!, typeof(string));
             Assert.That(expression.Value, Is.Null);
             Assert.That(expression.Type, Is.EqualTo(typeof(string)));
         }
@@ -408,7 +408,7 @@ namespace Canducci.QueryValidation.Tests
         [Test]
         public void ArgumentNullExceptionOrContinue_WithNullValue_ThrowsArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>(() => Utils.ArgumentNullExceptionOrContinue<string>(null, "value"));
+            Assert.Throws<ArgumentNullException>(() => Utils.ArgumentNullExceptionOrContinue<string>(null!, "value"));
         }
 
         [Test]
