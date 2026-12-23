@@ -13,22 +13,14 @@ namespace Canducci.QueryValidation.Extensions
         {
             Utils.ValidateBooleanProperty(query, property);
             Expression<Func<TEntity, bool>> update = Utils.BuildNotUpdateExpression(property);
-#if NET10_0_OR_GREATER
-            return query.ExecuteUpdate(setters => setters.SetProperty(property, update));
-#else
-            return query.ExecuteUpdate(Utils.BuildSettersExpression(property, update));
-#endif
+return Utils.ExecuteUpdate(query, property, update);
         }
 
         public static Task<int> ToggleByAsync<TEntity>(this IQueryable<TEntity> query, Expression<Func<TEntity, bool>> property, CancellationToken cancellationToken = default) where TEntity : class
         {
             Utils.ValidateBooleanProperty(query, property);
             Expression<Func<TEntity, bool>> update = Utils.BuildNotUpdateExpression(property);
-#if NET10_0_OR_GREATER
-            return query.ExecuteUpdateAsync(setters => setters.SetProperty(property, update), cancellationToken);
-#else
-            return query.ExecuteUpdateAsync(Utils.BuildSettersExpression(property, update), cancellationToken);
-#endif
+return Utils.ExecuteUpdateAsync(query, property, update, cancellationToken);
         }
 
         public static int ToggleBy<TEntity>(this IQueryable<TEntity> query, Expression<Func<TEntity, bool>> property, Expression<Func<TEntity, bool>> predicate) where TEntity : class
