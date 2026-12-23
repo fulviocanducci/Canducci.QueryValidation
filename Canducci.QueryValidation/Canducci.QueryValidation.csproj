@@ -6,7 +6,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>Canducci.QueryValidation</PackageId>
-    <Version>1.0.0</Version>
+    <Version>0.0.4</Version>
     <Authors>Canducci</Authors>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
