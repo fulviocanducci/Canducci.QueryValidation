@@ -144,12 +144,14 @@ namespace Canducci.QueryValidation.Extensions
             return Expression.Lambda<Func<TEntity, TProperty>>(body, property.Parameters);
         }
 
+#if !NET10_0_OR_GREATER
         internal static Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> BuildSettersExpression<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property, Expression<Func<TEntity, TProperty>> value)
         {
             ParameterExpression setters = Expression.Parameter(typeof(SetPropertyCalls<TEntity>), "setters");
             MethodCallExpression body = Expression.Call(setters, SetPropertyMethod<TEntity, TProperty>.Method, property, value);
             return Expression.Lambda<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>>(body, setters);
         }
+#endif
 
         internal static TProperty CreateNumericOne<TProperty>()
         {
@@ -195,6 +197,7 @@ namespace Canducci.QueryValidation.Extensions
             }
         }
 
+#if !NET10_0_OR_GREATER
         private static class SetPropertyMethod<TEntity, TProperty>
         {
             internal static readonly MethodInfo Method = typeof(SetPropertyCalls<TEntity>)
@@ -208,5 +211,6 @@ namespace Canducci.QueryValidation.Extensions
                     && method.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(Func<,>))
                 .MakeGenericMethod(typeof(TProperty));
         }
+#endif
     }
 }
