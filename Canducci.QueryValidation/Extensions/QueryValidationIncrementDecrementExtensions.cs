@@ -55,6 +55,26 @@ namespace Canducci.QueryValidation.Extensions
 #endif
         }
 
+        public static int IncrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property) where TEntity : class
+        {
+            return query.IncrementBy(property, CreateDefaultIncrementValue<TProperty>());
+        }
+
+        public static Task<int> IncrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, CancellationToken cancellationToken = default) where TEntity : class
+        {
+            return query.IncrementByAsync(property, CreateDefaultIncrementValue<TProperty>(), cancellationToken);
+        }
+
+        public static int DecrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property) where TEntity : class
+        {
+            return query.DecrementBy(property, CreateDefaultIncrementValue<TProperty>());
+        }
+
+        public static Task<int> DecrementByAsync<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, CancellationToken cancellationToken = default) where TEntity : class
+        {
+            return query.DecrementByAsync(property, CreateDefaultIncrementValue<TProperty>(), cancellationToken);
+        }
+
         public static int IncrementBy<TEntity, TProperty>(this IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate) where TEntity : class
         {
             ValidateFilterArguments(query, property, value, predicate);
@@ -88,6 +108,24 @@ namespace Canducci.QueryValidation.Extensions
             return Expression.Lambda<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>>(body, setters);
         }
 #endif
+
+        private static TProperty CreateDefaultIncrementValue<TProperty>()
+        {
+            Type propertyType = Nullable.GetUnderlyingType(typeof(TProperty)) ?? typeof(TProperty);
+            object value = propertyType == typeof(byte) ? (object)(byte)1
+                : propertyType == typeof(sbyte) ? (sbyte)1
+                : propertyType == typeof(short) ? (short)1
+                : propertyType == typeof(ushort) ? (ushort)1
+                : propertyType == typeof(int) ? 1
+                : propertyType == typeof(uint) ? 1U
+                : propertyType == typeof(long) ? 1L
+                : propertyType == typeof(ulong) ? 1UL
+                : propertyType == typeof(float) ? 1F
+                : propertyType == typeof(double) ? 1D
+                : propertyType == typeof(decimal) ? 1M
+                : throw new ArgumentException("The selected property must be numeric.", nameof(TProperty));
+            return (TProperty)Convert.ChangeType(value, propertyType);
+        }
 
         private static void ValidateFilterArguments<TEntity, TProperty>(IQueryable<TEntity> query, Expression<Func<TEntity, TProperty>> property, TProperty value, Expression<Func<TEntity, bool>> predicate)
         {
