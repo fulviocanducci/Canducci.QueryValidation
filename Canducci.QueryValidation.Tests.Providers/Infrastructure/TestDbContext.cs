@@ -22,5 +22,10 @@ namespace Canducci.QueryValidation.Tests.Providers.Infrastructure
     {
         public int Id { get; set; }
         public int ScoreValue { get; set; }
+        public bool IsActive { get; set; }
+        public long LongValue { get; set; }
+        public decimal DecimalValue { get; set; }
+        public float FloatValue { get; set; }
+        public double DoubleValue { get; set; }
     }
 }
