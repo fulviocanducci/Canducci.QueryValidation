@@ -30,6 +30,11 @@ namespace Canducci.QueryValidation.Extensions
 
         internal static bool IsNumericType(Type type)
         {
+            if (type.IsEnum)
+            {
+                return false;
+            }
+
             switch (Type.GetTypeCode(type))
             {
                 case TypeCode.Byte:
