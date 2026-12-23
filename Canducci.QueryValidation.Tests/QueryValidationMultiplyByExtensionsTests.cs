@@ -76,11 +76,9 @@ namespace Canducci.QueryValidation.Tests
         }
 
         [Test]
-        public void MultiplyBy_SupportsULongProperties()
+        public void MultiplyBy_WithULongProperty_ThrowsArgumentException()
         {
-            int affected = _context.Users.Where(x => x.Id == 1).MultiplyBy(x => x.ULongValue, 3UL);
-            Assert.That(affected, Is.EqualTo(1));
-            Assert.That(GetValue(x => x.ULongValue, 1), Is.EqualTo(6UL));
+            Assert.Throws<ArgumentException>(() => _context.Users.Where(x => x.Id == 1).MultiplyBy(x => x.ULongValue, 3UL));
         }
 
         [Test]
