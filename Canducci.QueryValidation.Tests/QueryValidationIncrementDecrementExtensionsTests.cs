@@ -40,6 +40,38 @@ namespace Canducci.QueryValidation.Tests
         }
 
         [Test]
+        public void IncrementBy_WithoutValue_IncrementsByOne()
+        {
+            int affected = _context.Users.Where(x => x.Id == 1).IncrementBy(x => x.Score);
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(GetScore(1), Is.EqualTo(11));
+        }
+
+        [Test]
+        public async Task IncrementByAsync_WithoutValue_IncrementsByOne()
+        {
+            int affected = await _context.Users.Where(x => x.Id == 1).IncrementByAsync(x => x.Score);
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(GetScore(1), Is.EqualTo(11));
+        }
+
+        [Test]
+        public void DecrementBy_WithoutValue_DecrementsByOne()
+        {
+            int affected = _context.Users.Where(x => x.Id == 1).DecrementBy(x => x.Score);
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(GetScore(1), Is.EqualTo(9));
+        }
+
+        [Test]
+        public async Task DecrementByAsync_WithoutValue_DecrementsByOne()
+        {
+            int affected = await _context.Users.Where(x => x.Id == 1).DecrementByAsync(x => x.Score);
+            Assert.That(affected, Is.EqualTo(1));
+            Assert.That(GetScore(1), Is.EqualTo(9));
+        }
+
+        [Test]
         public void IncrementBy_WithPredicate_UpdatesOnlyMatchingRows()
         {
             int affected = _context.Users.IncrementBy(x => x.Score, 10, x => x.Id == 1);
