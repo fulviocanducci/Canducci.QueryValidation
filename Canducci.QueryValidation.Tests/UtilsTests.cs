@@ -55,6 +55,15 @@ namespace Canducci.QueryValidation.Tests
         {
             Assert.That(Utils.IsDefaultId(10), Is.False);
             Assert.That(Utils.IsDefaultId(Guid.NewGuid()), Is.False);
+            int? nullableId = 10;
+            Assert.That(Utils.IsDefaultId(nullableId), Is.False);
+        }
+
+        [Test]
+        public void IsDefaultId_WithNullableDefaultValue_ReturnsTrue()
+        {
+            int? nullableId = 0;
+            Assert.That(Utils.IsDefaultId(nullableId), Is.True);
         }
 
         [Test]
@@ -307,6 +316,13 @@ namespace Canducci.QueryValidation.Tests
         }
 
         [Test]
+        public void BuildBinaryUpdateExpression_PromotesNullableByteMultiplication()
+        {
+            Expression<Func<TestEntity, byte?>> expression = Utils.BuildBinaryUpdateExpression<TestEntity, byte?>(x => x.NullableByteValue, 3, ExpressionType.Multiply);
+            Assert.That(expression.Compile()(new TestEntity { NullableByteValue = 4 }), Is.EqualTo((byte?)12));
+        }
+
+        [Test]
         public void BuildBinaryUpdateExpression_HandlesNullableProperty()
         {
             Expression<Func<User, int?>> expression = Utils.BuildBinaryUpdateExpression<User, int?>(x => x.NullableScore, 5, ExpressionType.Add);
@@ -404,6 +420,7 @@ namespace Canducci.QueryValidation.Tests
         private sealed class TestEntity
         {
             public byte ByteValue { get; set; }
+            public byte? NullableByteValue { get; set; }
             public sbyte SByteValue { get; set; }
             public bool? NullableBoolean { get; set; }
             public int NumberField;
