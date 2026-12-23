@@ -54,20 +54,40 @@ If the ID is `null` or its default value (such as `0` for an integer key), the c
 
 Use `IncrementBy`, `IncrementByAsync`, `DecrementBy` or `DecrementByAsync` to change a numeric property directly in the database.
 
-Increment a property:
+Increment a property by one (the default):
 
 ```csharp
 int affected = dbContext.Products
     .Where(x => x.Id == productId)
-    .IncrementBy(x => x.Stock, 1);
+    .IncrementBy(x => x.Stock);
 ```
 
-Decrement a property asynchronously:
+Decrement a property by one (the default), asynchronously:
 
 ```csharp
 int affected = await dbContext.Products
     .Where(x => x.Id == productId)
-    .DecrementByAsync(x => x.Stock, 1);
+    .DecrementByAsync(x => x.Stock);
+```
+
+You can still specify the amount explicitly when needed:
+
+```csharp
+int increased = dbContext.Products
+    .Where(x => x.Id == productId)
+    .IncrementBy(x => x.Stock, 10);
+
+int decreased = dbContext.Products
+    .Where(x => x.Id == productId)
+    .DecrementBy(x => x.Stock, 5);
+```
+
+The async overloads also support an optional `CancellationToken`:
+
+```csharp
+int affected = await dbContext.Products
+    .Where(x => x.Id == productId)
+    .IncrementByAsync(x => x.Stock, cancellationToken);
 ```
 
 You can also pass a predicate directly, without calling `Where` first:
