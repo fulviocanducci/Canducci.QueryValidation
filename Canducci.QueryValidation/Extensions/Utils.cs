@@ -126,7 +126,7 @@ namespace Canducci.QueryValidation.Extensions
 
         internal static Expression GetPropertyBody<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property)
         {
-            return property.Body is UnaryExpression unary && unary.NodeType == ExpressionType.Convert ? unary.Operand : property.Body;
+            return property.Body;
         }
 
         internal static Expression<Func<TEntity, TProperty>> BuildBinaryUpdateExpression<TEntity, TProperty>(Expression<Func<TEntity, TProperty>> property, TProperty value, ExpressionType operation)
@@ -150,7 +150,6 @@ namespace Canducci.QueryValidation.Extensions
             MethodCallExpression body = Expression.Call(setters, SetPropertyMethod<TEntity, TProperty>.Method, property, value);
             return Expression.Lambda<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>>(body, setters);
         }
-
 
         internal static TProperty CreateNumericOne<TProperty>()
         {
